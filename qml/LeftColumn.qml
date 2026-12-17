@@ -109,9 +109,9 @@ Item {
             Row {
                 width: parent.width
                 T { text: ""; width: parent.width * 0.22 }
+                T { text: "Размер"; width: parent.width * 0.2; tone: "label"; font.pixelSize: 11 }
                 T { text: "Своб."; width: parent.width * 0.2; tone: "label"; font.pixelSize: 11 }
                 T { text: "Занято"; width: parent.width * 0.2; tone: "label"; font.pixelSize: 11 }
-                T { text: "Размер"; width: parent.width * 0.2; tone: "label"; font.pixelSize: 11 }
                 T { text: "%"; width: parent.width * 0.18; tone: "label"; font.pixelSize: 11 }
             }
             Repeater {
@@ -121,9 +121,9 @@ Item {
                     width: 330
                     spacing: 2
                     T { text: modelData.name; width: 70; font.pixelSize: 11; elide: Text.ElideMiddle }
+                    T { text: modelData.size; width: 58; font.pixelSize: 11 }
                     T { text: modelData.free; width: 58; font.pixelSize: 11 }
                     T { text: modelData.used; width: 58; font.pixelSize: 11 }
-                    T { text: modelData.size; width: 58; font.pixelSize: 11 }
                     Rectangle {
                         width: 46
                         height: 8
