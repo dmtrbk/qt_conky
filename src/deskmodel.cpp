@@ -1,5 +1,6 @@
 #include "deskmodel.h"
 
+#include <QtNumeric>
 #include <QDate>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -93,6 +94,16 @@ DeskModel::~DeskModel()
     m_thread.wait(2000);
 }
 
+double DeskModel::cityLat() const
+{
+    return m_config.city().value(QStringLiteral("lat")).toDouble();
+}
+
+double DeskModel::cityLon() const
+{
+    return m_config.city().value(QStringLiteral("lon")).toDouble();
+}
+
 QString DeskModel::cityLabel() const
 {
     const QVariantMap city = m_config.city();
@@ -146,6 +157,29 @@ void DeskModel::chooseCity(const QVariantMap &city)
 {
     m_config.setCity(city);
     m_searchNote = QStringLiteral("сохранено");
+    emit searchChanged();
+}
+
+void DeskModel::chooseCoordinates(double lat, double lon, const QString &label)
+{
+    const bool bad = !qIsFinite(lat) || !qIsFinite(lon) || lat < -90.0 || lat > 90.0 || lon < -180.0 || lon > 180.0
+        || (qAbs(lat) < 0.000001 && qAbs(lon) < 0.000001);
+    if (bad) {
+        m_searchNote = QStringLiteral("нужны широта и долгота");
+        emit searchChanged();
+        return;
+    }
+    const QString name = label.trimmed().isEmpty()
+        ? QString::number(lat, 'f', 6) + QStringLiteral(", ") + QString::number(lon, 'f', 6)
+        : label.trimmed();
+    QVariantMap city;
+    city.insert(QStringLiteral("lat"), lat);
+    city.insert(QStringLiteral("lon"), lon);
+    city.insert(QStringLiteral("local_name"), name);
+    city.insert(QStringLiteral("name"), name);
+    city.insert(QStringLiteral("id"), 0);
+    m_config.setCity(city);
+    m_searchNote = QStringLiteral("координаты сохранены");
     emit searchChanged();
 }
 

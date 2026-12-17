@@ -54,7 +54,12 @@ Window {
         }
         Label {
             text: "Сейчас: " + desk.cityLabel
+                  + (desk.cityLat || desk.cityLon
+                     ? "   " + desk.cityLat.toFixed(6) + ", " + desk.cityLon.toFixed(6)
+                     : "")
             color: "#EAEAEA"
+            wrapMode: Text.WordWrap
+            Layout.fillWidth: true
         }
 
         RowLayout {
@@ -90,6 +95,49 @@ Window {
                        + (modelData.country ? ", " + modelData.country : "")
                        + (modelData.state ? " (" + modelData.state + ")" : "")
                 onClicked: desk.chooseCity(modelData)
+            }
+        }
+
+        Label {
+            text: "Или точка по координатам"
+            color: "#467f77"
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            TextField {
+                id: latField
+                Layout.fillWidth: true
+                placeholderText: "широта, например 43.25"
+                color: "#EAEAEA"
+                placeholderTextColor: "#666"
+                background: Rectangle { color: "#22262c"; radius: 3 }
+            }
+            TextField {
+                id: lonField
+                Layout.fillWidth: true
+                placeholderText: "долгота, например 76.95"
+                color: "#EAEAEA"
+                placeholderTextColor: "#666"
+                background: Rectangle { color: "#22262c"; radius: 3 }
+            }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            TextField {
+                id: placeField
+                Layout.fillWidth: true
+                placeholderText: "название места"
+                color: "#EAEAEA"
+                placeholderTextColor: "#666"
+                background: Rectangle { color: "#22262c"; radius: 3 }
+            }
+            Button {
+                text: "По координатам"
+                onClicked: {
+                    const lat = Number(String(latField.text).replace(",", "."))
+                    const lon = Number(String(lonField.text).replace(",", "."))
+                    desk.chooseCoordinates(lat, lon, placeField.text)
+                }
             }
         }
 
@@ -234,5 +282,14 @@ Window {
         }
     }
 
-    onVisibleChanged: if (visible) reloadMail()
+    function reloadPlace() {
+        latField.text = desk.cityLat ? desk.cityLat.toFixed(6) : ""
+        lonField.text = desk.cityLon ? desk.cityLon.toFixed(6) : ""
+        placeField.text = desk.cityLabel || ""
+    }
+
+    onVisibleChanged: if (visible) {
+        reloadMail()
+        reloadPlace()
+    }
 }

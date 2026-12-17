@@ -40,6 +40,8 @@ class DeskModel : public QObject
     Q_PROPERTY(int calMonth READ calMonth NOTIFY calendarChanged)
     Q_PROPERTY(int calDay READ calDay NOTIFY calendarChanged)
     Q_PROPERTY(QString cityLabel READ cityLabel NOTIFY configChanged)
+    Q_PROPERTY(double cityLat READ cityLat NOTIFY configChanged)
+    Q_PROPERTY(double cityLon READ cityLon NOTIFY configChanged)
     Q_PROPERTY(bool hasApiKey READ hasApiKey NOTIFY configChanged)
     Q_PROPERTY(bool apiKeyFromEnv READ apiKeyFromEnv NOTIFY configChanged)
     Q_PROPERTY(QVariantList mailEditor READ mailEditor NOTIFY configChanged)
@@ -78,6 +80,8 @@ public:
     int calMonth() const { return m_calMonth; }
     int calDay() const { return m_calDay; }
     QString cityLabel() const;
+    double cityLat() const;
+    double cityLon() const;
     bool hasApiKey() const;
     bool apiKeyFromEnv() const;
     QVariantList mailEditor() const;
@@ -88,6 +92,7 @@ public:
     Q_INVOKABLE void searchCity(const QString &query);
     Q_INVOKABLE void chooseCity(const QVariantMap &city);
     Q_INVOKABLE void chooseCityId(int id);
+    Q_INVOKABLE void chooseCoordinates(double lat, double lon, const QString &label);
     Q_INVOKABLE void saveApiKey(const QString &key);
     Q_INVOKABLE void saveMailEditor(const QVariantList &rows);
     Q_INVOKABLE void refreshWeather();
