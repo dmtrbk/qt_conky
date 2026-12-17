@@ -56,7 +56,7 @@ Item {
             }
             T {
                 visible: desk.fan !== ""
-                text: "Вентилятор:  " + desk.fan
+                text: "Пропеллер:  " + desk.fan
             }
         }
 
