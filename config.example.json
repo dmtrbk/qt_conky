@@ -1,0 +1,23 @@
+{
+    "openweather_api_key": "",
+    "city": {
+        "name": "",
+        "local_name": "",
+        "country": "",
+        "state": "",
+        "lat": 0,
+        "lon": 0,
+        "id": 0
+    },
+    "mail": [
+        {
+            "name": "Gmail",
+            "host": "imap.gmail.com",
+            "port": 993,
+            "user": "",
+            "password": ""
+        }
+    ],
+    "interface": "",
+    "disk": ""
+}

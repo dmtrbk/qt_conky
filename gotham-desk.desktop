@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Gotham Desk
+Comment=Прозрачный виджет рабочего стола
+Exec=./build/qt_conky
+Terminal=false
+Categories=Utility;
+StartupNotify=false
+X-GNOME-Autostart-Delay=3

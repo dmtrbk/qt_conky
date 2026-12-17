@@ -1,0 +1,13 @@
+build/
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+*.user
+.cache/
+config.local.json
+config.json
+secrets.json
+secrets.yml
+.env
+*.key
+openweather.key
