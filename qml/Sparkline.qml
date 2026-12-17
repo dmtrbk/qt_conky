@@ -21,17 +21,29 @@ Canvas {
             for (let i = 0; i < samples.length; ++i)
                 maxValue = Math.max(maxValue, Number(samples[i]) || 0)
         }
+        const xs = []
+        const ys = []
+        for (let j = 0; j < samples.length; ++j) {
+            xs.push(j * (width / (samples.length - 1)))
+            ys.push(height - ((Number(samples[j]) || 0) / maxValue) * (height - 2) - 1)
+        }
+        ctx.beginPath()
+        ctx.moveTo(xs[0], height)
+        ctx.lineTo(xs[0], ys[0])
+        for (let j = 1; j < samples.length; ++j)
+            ctx.lineTo(xs[j], ys[j])
+        ctx.lineTo(xs[samples.length - 1], height)
+        ctx.closePath()
+        ctx.fillStyle = stroke
+        ctx.globalAlpha = 0.4
+        ctx.fill()
+        ctx.globalAlpha = 1
+        ctx.beginPath()
+        ctx.moveTo(xs[0], ys[0])
+        for (let j = 1; j < samples.length; ++j)
+            ctx.lineTo(xs[j], ys[j])
         ctx.strokeStyle = stroke
         ctx.lineWidth = 1
-        ctx.beginPath()
-        for (let j = 0; j < samples.length; ++j) {
-            const x = j * (width / (samples.length - 1))
-            const y = height - ((Number(samples[j]) || 0) / maxValue) * (height - 2) - 1
-            if (j === 0)
-                ctx.moveTo(x, y)
-            else
-                ctx.lineTo(x, y)
-        }
         ctx.stroke()
     }
 }

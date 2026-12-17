@@ -48,12 +48,21 @@ Item {
                     color: "#3a6a64"
                 }
             }
-            T { text: "Down:  " + (desk.network.down || "") + "    Up:  " + (desk.network.up || "") }
             Row {
                 width: parent.width
-                spacing: 4
-                Sparkline { width: (parent.width - 4) / 2; height: 12; samples: desk.network.downHist; stroke: "#3d8f4a" }
-                Sparkline { width: (parent.width - 4) / 2; height: 12; samples: desk.network.upHist; stroke: "#b85a5a" }
+                spacing: 8
+                Column {
+                    width: (parent.width - 8) / 2
+                    spacing: 2
+                    T { text: "Down:  " + (desk.network.down || ""); font.pixelSize: 12 }
+                    Sparkline { width: parent.width; height: 28; samples: desk.network.downHist; stroke: "#3d8f4a" }
+                }
+                Column {
+                    width: (parent.width - 8) / 2
+                    spacing: 2
+                    T { text: "Up:  " + (desk.network.up || ""); font.pixelSize: 12 }
+                    Sparkline { width: parent.width; height: 28; samples: desk.network.upHist; stroke: "#b85a5a" }
+                }
             }
             T { text: "Total down:  " + (desk.network.totalDown || "") + "   Total up:  " + (desk.network.totalUp || ""); font.pixelSize: 11 }
             T { text: "Входящие:  " + desk.inbound + "    Исходящие:  " + desk.outbound }
