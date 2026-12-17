@@ -2,7 +2,7 @@
 Type=Application
 Name=qt_conky
 Comment=Прозрачный виджет рабочего стола
-Exec=./build/qt_conky
+Exec=qt_conky
 Terminal=false
 Categories=Utility;
 StartupNotify=false
