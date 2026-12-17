@@ -177,7 +177,7 @@ Window {
             Button {
                 text: "Сохранить почту"
                 onClicked: {
-                    settings.forceActiveFocus()
+                    mailStatus.text = "Сохраняю…"
                     const rows = []
                     for (let i = 0; i < mailModel.count; ++i) {
                         const row = mailModel.get(i)
@@ -196,7 +196,8 @@ Window {
             Label {
                 id: mailStatus
                 text: ""
-                color: "#a1ccea"
+                color: "#FFA300"
+                font.pixelSize: 14
             }
             Item { Layout.fillWidth: true }
             Button { text: "Закрыть"; onClicked: settings.close() }
