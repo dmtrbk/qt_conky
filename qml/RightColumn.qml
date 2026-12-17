@@ -174,7 +174,7 @@ Item {
                     delegate: Column {
                         required property var modelData
                         spacing: 1
-                        width: 72
+                        width: 80
                         T { text: modelData.label; tone: "label"; anchors.horizontalCenter: parent.horizontalCenter }
                         WeatherIcon {
                             width: 42

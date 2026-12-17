@@ -1,5 +1,9 @@
 #include "weatherclient.h"
 
+#include <QtNumeric>
+
+#include <cmath>
+
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -10,6 +14,32 @@
 #include <QUrlQuery>
 
 namespace {
+
+QString compass(double degrees)
+{
+    if (!qIsFinite(degrees))
+        return {};
+    double deg = std::fmod(degrees, 360.0);
+    if (deg < 0.0)
+        deg += 360.0;
+    static const QString names[] = {
+        QStringLiteral("С"), QStringLiteral("СВ"), QStringLiteral("В"), QStringLiteral("ЮВ"),
+        QStringLiteral("Ю"), QStringLiteral("ЮЗ"), QStringLiteral("З"), QStringLiteral("СЗ"),
+    };
+    const int index = static_cast<int>(std::floor((deg + 22.5) / 45.0)) % 8;
+    return names[index];
+}
+
+QString windLine(double speed, int digits, const QJsonValue &degrees)
+{
+    QString text = QString::number(speed, 'f', digits) + QStringLiteral(" м/с");
+    if (degrees.isDouble() || degrees.isString()) {
+        const QString dir = compass(degrees.toDouble());
+        if (!dir.isEmpty())
+            text += QLatin1Char(' ') + dir;
+    }
+    return text;
+}
 
 QString russianError(const QByteArray &body, const QString &fallback)
 {
@@ -228,7 +258,8 @@ void WeatherClient::gotCurrent(const QByteArray &body, const QString &error)
     const QJsonObject main = object.value(QStringLiteral("main")).toObject();
     const double temp = main.value(QStringLiteral("temp")).toDouble();
     const double feels = main.value(QStringLiteral("feels_like")).toDouble();
-    const double wind = object.value(QStringLiteral("wind")).toObject().value(QStringLiteral("speed")).toDouble();
+    const QJsonObject windObject = object.value(QStringLiteral("wind")).toObject();
+    const double wind = windObject.value(QStringLiteral("speed")).toDouble();
     const double lat = object.value(QStringLiteral("coord")).toObject().value(QStringLiteral("lat")).toDouble();
     const double lon = object.value(QStringLiteral("coord")).toObject().value(QStringLiteral("lon")).toDouble();
 
@@ -238,7 +269,7 @@ void WeatherClient::gotCurrent(const QByteArray &body, const QString &error)
     current.insert(QStringLiteral("tempText"), QString::number(temp, 'f', 1) + QStringLiteral("°"));
     current.insert(QStringLiteral("feelsText"), QString::number(feels, 'f', 0) + QStringLiteral("°"));
     current.insert(QStringLiteral("humidity"), main.value(QStringLiteral("humidity")).toInt());
-    current.insert(QStringLiteral("windText"), QString::number(wind, 'f', 1) + QStringLiteral(" м/с"));
+    current.insert(QStringLiteral("windText"), windLine(wind, 1, windObject.value(QStringLiteral("deg"))));
     current.insert(QStringLiteral("lat"), lat);
     current.insert(QStringLiteral("lon"), lon);
 
@@ -292,6 +323,7 @@ void WeatherClient::gotForecast(const QByteArray &body, const QString &error, co
             double tmin = 1e9;
             double tmax = -1e9;
             double wind = 0;
+            QJsonValue windDeg;
             QString icon;
             int bestHour = 99;
         };
@@ -318,7 +350,13 @@ void WeatherClient::gotForecast(const QByteArray &body, const QString &error, co
             const QJsonObject main = item.value(QStringLiteral("main")).toObject();
             bucket.tmin = qMin(bucket.tmin, main.value(QStringLiteral("temp_min")).toDouble());
             bucket.tmax = qMax(bucket.tmax, main.value(QStringLiteral("temp_max")).toDouble());
-            bucket.wind = qMax(bucket.wind, item.value(QStringLiteral("wind")).toObject().value(QStringLiteral("speed")).toDouble());
+            const QJsonObject itemWind = item.value(QStringLiteral("wind")).toObject();
+            const double itemSpeed = itemWind.value(QStringLiteral("speed")).toDouble();
+            if (itemSpeed >= bucket.wind) {
+                bucket.wind = itemSpeed;
+                if (itemWind.contains(QStringLiteral("deg")))
+                    bucket.windDeg = itemWind.value(QStringLiteral("deg"));
+            }
             const int hourGap = qAbs(when.time().hour() - 13);
             if (hourGap < bucket.bestHour) {
                 bucket.bestHour = hourGap;
@@ -334,7 +372,7 @@ void WeatherClient::gotForecast(const QByteArray &body, const QString &error, co
             day.insert(QStringLiteral("icon"), bucket.icon);
             day.insert(QStringLiteral("minText"), QString::number(qRound(bucket.tmin)) + QStringLiteral("°"));
             day.insert(QStringLiteral("maxText"), QString::number(qRound(bucket.tmax)) + QStringLiteral("°"));
-            day.insert(QStringLiteral("windText"), QString::number(qRound(bucket.wind)) + QStringLiteral(" м/с"));
+            day.insert(QStringLiteral("windText"), windLine(qRound(bucket.wind), 0, bucket.windDeg));
             days.push_back(day);
         }
     }
@@ -354,9 +392,9 @@ void WeatherClient::fetchOpenMeteo(int generation)
     query.addQueryItem(QStringLiteral("latitude"), QString::number(lat, 'f', 6));
     query.addQueryItem(QStringLiteral("longitude"), QString::number(lon, 'f', 6));
     query.addQueryItem(QStringLiteral("current"),
-                       QStringLiteral("temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day"));
+                       QStringLiteral("temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,is_day"));
     query.addQueryItem(QStringLiteral("daily"),
-                       QStringLiteral("weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max"));
+                       QStringLiteral("weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,wind_direction_10m_dominant"));
     query.addQueryItem(QStringLiteral("timezone"), QStringLiteral("auto"));
     query.addQueryItem(QStringLiteral("forecast_days"), QStringLiteral("4"));
     query.addQueryItem(QStringLiteral("wind_speed_unit"), QStringLiteral("ms"));
@@ -392,7 +430,8 @@ void WeatherClient::gotOpenMeteo(const QByteArray &body, const QString &error)
     current.insert(QStringLiteral("tempText"), QString::number(temp, 'f', 1) + QStringLiteral("°"));
     current.insert(QStringLiteral("feelsText"), QString::number(feels, 'f', 0) + QStringLiteral("°"));
     current.insert(QStringLiteral("humidity"), currentObject.value(QStringLiteral("relative_humidity_2m")).toInt());
-    current.insert(QStringLiteral("windText"), QString::number(wind, 'f', 1) + QStringLiteral(" м/с"));
+    current.insert(QStringLiteral("windText"),
+                   windLine(wind, 1, currentObject.value(QStringLiteral("wind_direction_10m"))));
     current.insert(QStringLiteral("lat"), m_city.value(QStringLiteral("lat")));
     current.insert(QStringLiteral("lon"), m_city.value(QStringLiteral("lon")));
 
@@ -402,6 +441,7 @@ void WeatherClient::gotOpenMeteo(const QByteArray &body, const QString &error)
     const QJsonArray mins = daily.value(QStringLiteral("temperature_2m_min")).toArray();
     const QJsonArray maxs = daily.value(QStringLiteral("temperature_2m_max")).toArray();
     const QJsonArray winds = daily.value(QStringLiteral("wind_speed_10m_max")).toArray();
+    const QJsonArray windDirs = daily.value(QStringLiteral("wind_direction_10m_dominant")).toArray();
     const QLocale locale(QLocale::Russian, QLocale::Russia);
     QVariantList days;
     const int limit = qMin(4, qMin(times.size(), qMin(codes.size(), qMin(mins.size(), qMin(maxs.size(), winds.size())))));
@@ -412,7 +452,8 @@ void WeatherClient::gotOpenMeteo(const QByteArray &body, const QString &error)
         dayMap.insert(QStringLiteral("icon"), wmoIcon(codes.at(i).toInt(), true));
         dayMap.insert(QStringLiteral("minText"), QString::number(qRound(mins.at(i).toDouble())) + QStringLiteral("°"));
         dayMap.insert(QStringLiteral("maxText"), QString::number(qRound(maxs.at(i).toDouble())) + QStringLiteral("°"));
-        dayMap.insert(QStringLiteral("windText"), QString::number(qRound(winds.at(i).toDouble())) + QStringLiteral(" м/с"));
+        const QJsonValue dir = i < windDirs.size() ? windDirs.at(i) : QJsonValue();
+        dayMap.insert(QStringLiteral("windText"), windLine(qRound(winds.at(i).toDouble()), 0, dir));
         days.push_back(dayMap);
     }
     emit ready(current, days, {});
