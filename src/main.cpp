@@ -111,19 +111,17 @@ int main(int argc, char *argv[])
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
     const bool desktopType = parser.isSet(QStringLiteral("desktop-type"));
     if (window) {
-        applyX11DesktopHints(window, desktopType);
-        placeOnDesktop(window);
-        QObject::connect(window, &QWindow::visibleChanged, window, [window, desktopType](bool visible) {
-            if (!visible)
-                return;
-            applyX11DesktopHints(window, desktopType);
+        auto settle = [window, desktopType] {
             placeOnDesktop(window);
-        });
-        QTimer::singleShot(400, window, [window, desktopType] {
             applyX11DesktopHints(window, desktopType);
-            placeOnDesktop(window);
+        };
+        settle();
+        QObject::connect(window, &QWindow::visibleChanged, window, [settle](bool visible) {
+            if (visible)
+                settle();
         });
-        QTimer::singleShot(1200, window, [window] { placeOnDesktop(window); });
+        QTimer::singleShot(400, window, settle);
+        QTimer::singleShot(1200, window, settle);
         if (QScreen *screen = laptopScreen()) {
             QObject::connect(screen, &QScreen::geometryChanged, window, [window](const QRect &) {
                 placeOnDesktop(window);

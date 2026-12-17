@@ -28,10 +28,8 @@ void applyX11DesktopHints(QWindow *window, bool desktopType)
     if (!xcb_ewmh_init_atoms_replies(&ewmh, cookie, nullptr))
         return;
 
-    // Mutter кладёт обычное XWayland-окно на другой монитор и игнорирует координаты.
-    // UTILITY позицию сохраняет, поэтому виджет остаётся на экране ноутбука.
     xcb_atom_t type = desktopType ? ewmh._NET_WM_WINDOW_TYPE_DESKTOP
-                                  : ewmh._NET_WM_WINDOW_TYPE_UTILITY;
+                                  : ewmh._NET_WM_WINDOW_TYPE_NORMAL;
     xcb_ewmh_set_wm_window_type(&ewmh, wid, 1, &type);
 
     xcb_atom_t states[] = {
@@ -41,7 +39,12 @@ void applyX11DesktopHints(QWindow *window, bool desktopType)
         ewmh._NET_WM_STATE_SKIP_PAGER,
     };
     xcb_ewmh_set_wm_state(&ewmh, wid, 4, states);
+    for (xcb_atom_t state : states) {
+        xcb_ewmh_request_change_wm_state(&ewmh, 0, wid, XCB_EWMH_WM_STATE_ADD, state, XCB_ATOM_NONE,
+                                         XCB_EWMH_CLIENT_SOURCE_TYPE_NORMAL);
+    }
     xcb_ewmh_set_wm_desktop(&ewmh, wid, 0xFFFFFFFFu);
+    xcb_ewmh_request_change_wm_desktop(&ewmh, 0, wid, 0xFFFFFFFFu, XCB_EWMH_CLIENT_SOURCE_TYPE_NORMAL);
 
     const char wmClass[] = "gotham-desk\0Gotham Desk";
     xcb_change_property(connection, XCB_PROP_MODE_REPLACE, wid, XCB_ATOM_WM_CLASS,
