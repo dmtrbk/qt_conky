@@ -59,7 +59,7 @@ void WeatherClient::get(const QUrl &url, const std::function<void(QByteArray, QS
 {
     QNetworkRequest request(url);
     request.setTransferTimeout(15000);
-    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("gotham-desk"));
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("qt_conky"));
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::NoLessSafeRedirectPolicy);
     QNetworkReply *reply = m_net.get(request);

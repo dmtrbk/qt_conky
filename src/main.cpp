@@ -64,8 +64,8 @@ int main(int argc, char *argv[])
 
     QQuickWindow::setDefaultAlphaBuffer(true);
     QGuiApplication app(argc, argv);
-    QCoreApplication::setApplicationName(QStringLiteral("gotham-desk"));
-    QCoreApplication::setOrganizationName(QStringLiteral("gotham"));
+    QCoreApplication::setApplicationName(QStringLiteral("qt_conky"));
+    QCoreApplication::setOrganizationName(QStringLiteral("qt_conky"));
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
     QCommandLineParser parser;
@@ -80,7 +80,7 @@ int main(int argc, char *argv[])
     parser.process(app);
 
     const bool toolMode = parser.isSet(QStringLiteral("check")) || parser.isSet(QStringLiteral("screenshot"));
-    const QString serverName = QStringLiteral("gotham-desk-%1").arg(getuid());
+    const QString serverName = QStringLiteral("qt_conky-%1").arg(getuid());
     if (!toolMode) {
         QLocalSocket socket;
         socket.connectToServer(serverName);
@@ -106,7 +106,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("desk"), &model);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
-    engine.loadFromModule(QStringLiteral("GothamDesk"), QStringLiteral("Main"));
+    engine.loadFromModule(QStringLiteral("QtConky"), QStringLiteral("Main"));
     if (engine.rootObjects().isEmpty())
         return 1;
 

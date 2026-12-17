@@ -6,7 +6,7 @@ Window {
     id: settings
     width: 560
     height: 680
-    title: "Gotham Desk"
+    title: "qt_conky"
     color: "#16181c"
     flags: Qt.Dialog | Qt.WindowStaysOnTopHint
 

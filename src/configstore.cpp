@@ -33,7 +33,7 @@ QString firstExisting(const QStringList &paths)
 
 ConfigStore::ConfigStore(QObject *parent)
     : QObject(parent)
-    , m_path(QDir::homePath() + QStringLiteral("/.config/gotham-desk/config.json"))
+    , m_path(QDir::homePath() + QStringLiteral("/.config/qt_conky/config.json"))
 {
     load();
     seedFromLegacy();

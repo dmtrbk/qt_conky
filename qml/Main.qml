@@ -5,7 +5,7 @@ Window {
     id: shell
     visible: true
     color: "transparent"
-    title: "Gotham Desk"
+    title: "qt_conky"
     flags: Qt.FramelessWindowHint | Qt.WindowStaysOnBottomHint | Qt.WindowDoesNotAcceptFocus
            | Qt.WindowTransparentForInput | Qt.NoDropShadowWindowHint
 

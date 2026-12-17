@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(gotham-desk VERSION 1.0 LANGUAGES CXX)
+project(qt_conky VERSION 1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -8,7 +8,7 @@ set(CMAKE_AUTOMOC ON)
 find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Quick QuickControls2 Network Concurrent)
 qt_standard_project_setup(REQUIRES 6.4)
 
-qt_add_executable(gotham-desk
+qt_add_executable(qt_conky
     src/main.cpp
     src/configstore.cpp
     src/configstore.h
@@ -40,14 +40,14 @@ foreach(qml_file IN LISTS QML_FILES)
     set_source_files_properties("${qml_file}" PROPERTIES QT_RESOURCE_ALIAS "${qml_name}")
 endforeach()
 
-qt_add_qml_module(gotham-desk
-    URI GothamDesk
+qt_add_qml_module(qt_conky
+    URI QtConky
     VERSION 1.0
     QML_FILES ${QML_FILES}
 )
 
-target_include_directories(gotham-desk PRIVATE src)
-target_link_libraries(gotham-desk PRIVATE
+target_include_directories(qt_conky PRIVATE src)
+target_link_libraries(qt_conky PRIVATE
     Qt6::Core
     Qt6::Gui
     Qt6::Quick
@@ -58,6 +58,6 @@ target_link_libraries(gotham-desk PRIVATE
 
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(XCB REQUIRED xcb xcb-ewmh)
-target_include_directories(gotham-desk PRIVATE ${XCB_INCLUDE_DIRS})
-target_link_libraries(gotham-desk PRIVATE ${XCB_LIBRARIES})
-target_compile_definitions(gotham-desk PRIVATE GOTHAM_HAVE_XCB)
+target_include_directories(qt_conky PRIVATE ${XCB_INCLUDE_DIRS})
+target_link_libraries(qt_conky PRIVATE ${XCB_LIBRARIES})
+target_compile_definitions(qt_conky PRIVATE QT_CONKY_HAVE_XCB)

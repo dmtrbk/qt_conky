@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Gotham Desk
+Name=qt_conky
 Comment=Прозрачный виджет рабочего стола
 Exec=./build/qt_conky
 Terminal=false

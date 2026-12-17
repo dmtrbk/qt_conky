@@ -5,7 +5,7 @@
 
 #include <cstdlib>
 
-#if defined(GOTHAM_HAVE_XCB)
+#if defined(QT_CONKY_HAVE_XCB)
 #include <xcb/xcb.h>
 #include <xcb/xcb_ewmh.h>
 #include <QtGui/qguiapplication_platform.h>
@@ -13,7 +13,7 @@
 
 void applyX11DesktopHints(QWindow *window, bool desktopType)
 {
-#if defined(GOTHAM_HAVE_XCB)
+#if defined(QT_CONKY_HAVE_XCB)
     if (!window)
         return;
     auto *x11 = qApp->nativeInterface<QNativeInterface::QX11Application>();
@@ -48,7 +48,7 @@ void applyX11DesktopHints(QWindow *window, bool desktopType)
     xcb_ewmh_set_wm_desktop(&ewmh, wid, 0xFFFFFFFFu);
     xcb_ewmh_request_change_wm_desktop(&ewmh, 0, wid, 0xFFFFFFFFu, XCB_EWMH_CLIENT_SOURCE_TYPE_NORMAL);
 
-    const char wmClass[] = "gotham-desk\0Gotham Desk";
+    const char wmClass[] = "qt_conky\0qt_conky";
     xcb_change_property(connection, XCB_PROP_MODE_REPLACE, wid, XCB_ATOM_WM_CLASS,
                         XCB_ATOM_STRING, 8, sizeof(wmClass), wmClass);
 
@@ -62,7 +62,7 @@ void applyX11DesktopHints(QWindow *window, bool desktopType)
 
 void moveX11Window(QWindow *window, const QRect &rect)
 {
-#if defined(GOTHAM_HAVE_XCB)
+#if defined(QT_CONKY_HAVE_XCB)
     if (!window || !rect.isValid())
         return;
     auto *x11 = qApp->nativeInterface<QNativeInterface::QX11Application>();
