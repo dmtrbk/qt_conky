@@ -122,10 +122,8 @@ int main(int argc, char *argv[])
         });
         QTimer::singleShot(400, window, settle);
         QTimer::singleShot(1200, window, settle);
-        if (QScreen *screen = laptopScreen()) {
-            QObject::connect(screen, &QScreen::geometryChanged, window, [window](const QRect &) {
-                placeOnDesktop(window);
-            });
+        for (QScreen *screen : QGuiApplication::screens()) {
+            QObject::connect(screen, &QScreen::geometryChanged, window, settle);
         }
     }
 
