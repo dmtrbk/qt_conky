@@ -143,8 +143,8 @@ Item {
             Row {
                 spacing: 8
                 WeatherIcon {
-                    width: 36
-                    height: 36
+                    width: 56
+                    height: 56
                     code: desk.weather.icon || ""
                 }
                 Column {
@@ -177,8 +177,8 @@ Item {
                         width: 64
                         T { text: modelData.label; tone: "label"; anchors.horizontalCenter: parent.horizontalCenter }
                         WeatherIcon {
-                            width: 28
-                            height: 28
+                            width: 42
+                            height: 42
                             code: modelData.icon || ""
                             anchors.horizontalCenter: parent.horizontalCenter
                         }
