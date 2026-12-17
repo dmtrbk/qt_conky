@@ -48,7 +48,7 @@ Item {
                     }
                     Sparkline {
                         width: parent.width
-                        height: 10
+                        height: 12
                         samples: modelData.history
                         ceiling: 100
                     }
