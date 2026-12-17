@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Настройки qt_conky
+Comment=Город, координаты и почта виджета qt_conky
+Exec=./build/qt_conky --settings
+Terminal=false
+Categories=Settings;Utility;
+Keywords=погода;почта;координаты;город;
+StartupNotify=false
