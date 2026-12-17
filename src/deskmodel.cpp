@@ -134,6 +134,19 @@ QString DeskModel::weatherSource() const
     return m_config.weatherSource();
 }
 
+bool DeskModel::widgetEnabled() const
+{
+    return m_config.widgetEnabled();
+}
+
+void DeskModel::setWidgetEnabled(bool enabled)
+{
+    if (m_config.widgetEnabled() == enabled)
+        return;
+    m_config.setWidgetEnabled(enabled);
+    emit widgetEnabledChanged();
+}
+
 void DeskModel::bindWeatherClient()
 {
     m_weatherClient.setApiKey(m_config.apiKey());

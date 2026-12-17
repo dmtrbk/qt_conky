@@ -45,6 +45,7 @@ class DeskModel : public QObject
     Q_PROPERTY(bool hasApiKey READ hasApiKey NOTIFY configChanged)
     Q_PROPERTY(bool apiKeyFromEnv READ apiKeyFromEnv NOTIFY configChanged)
     Q_PROPERTY(QString weatherSource READ weatherSource NOTIFY configChanged)
+    Q_PROPERTY(bool widgetEnabled READ widgetEnabled NOTIFY configChanged)
     Q_PROPERTY(QVariantList mailEditor READ mailEditor NOTIFY configChanged)
     Q_PROPERTY(QVariantList cityResults READ cityResults NOTIFY searchChanged)
     Q_PROPERTY(QString searchNote READ searchNote NOTIFY searchChanged)
@@ -86,6 +87,7 @@ public:
     bool hasApiKey() const;
     bool apiKeyFromEnv() const;
     QString weatherSource() const;
+    bool widgetEnabled() const;
     QVariantList mailEditor() const;
     QVariantList cityResults() const { return m_cityResults; }
     QString searchNote() const { return m_searchNote; }
@@ -96,6 +98,7 @@ public:
     Q_INVOKABLE void chooseCityId(int id);
     Q_INVOKABLE void chooseCoordinates(double lat, double lon, const QString &label);
     Q_INVOKABLE void setWeatherSource(const QString &source);
+    Q_INVOKABLE void setWidgetEnabled(bool enabled);
     Q_INVOKABLE void saveApiKey(const QString &key);
     Q_INVOKABLE void saveMailEditor(const QVariantList &rows);
     Q_INVOKABLE void refreshWeather();
@@ -109,6 +112,7 @@ signals:
     void calendarChanged();
     void publicIpChanged();
     void configChanged();
+    void widgetEnabledChanged();
     void searchChanged();
     void settingsRequested();
     void warmupFinished();

@@ -90,6 +90,13 @@ QString ConfigStore::weatherSource() const
     return QStringLiteral("open-meteo");
 }
 
+bool ConfigStore::widgetEnabled() const
+{
+    if (!m_root.contains(QStringLiteral("widget_enabled")))
+        return true;
+    return m_root.value(QStringLiteral("widget_enabled")).toBool();
+}
+
 void ConfigStore::setApiKey(const QString &key)
 {
     m_root.insert(QStringLiteral("openweather_api_key"), key.trimmed());
@@ -100,6 +107,16 @@ void ConfigStore::setApiKey(const QString &key)
 void ConfigStore::setCity(const QVariantMap &city)
 {
     m_root.insert(QStringLiteral("city"), city);
+    save();
+    emit changed();
+}
+
+void ConfigStore::setWidgetEnabled(bool enabled)
+{
+    if (m_root.contains(QStringLiteral("widget_enabled"))
+        && m_root.value(QStringLiteral("widget_enabled")).toBool() == enabled)
+        return;
+    m_root.insert(QStringLiteral("widget_enabled"), enabled);
     save();
     emit changed();
 }

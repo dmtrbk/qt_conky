@@ -1,4 +1,5 @@
 {
+    "widget_enabled": true,
     "weather_source": "open-meteo",
     "openweather_api_key": "",
     "city": {

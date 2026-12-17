@@ -19,10 +19,12 @@ public:
     QString interfaceOverride() const;
     QString diskOverride() const;
     QString weatherSource() const;
+    bool widgetEnabled() const;
 
     void setApiKey(const QString &key);
     void setCity(const QVariantMap &city);
     void setWeatherSource(const QString &source);
+    void setWidgetEnabled(bool enabled);
     void setMailAccounts(const QVariantList &accounts);
 
 signals:

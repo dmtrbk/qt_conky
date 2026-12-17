@@ -3,7 +3,7 @@ import QtQuick.Window
 
 Window {
     id: shell
-    visible: true
+    visible: desk.widgetEnabled
     color: "transparent"
     title: "qt_conky"
     flags: Qt.FramelessWindowHint | Qt.WindowStaysOnBottomHint | Qt.WindowDoesNotAcceptFocus

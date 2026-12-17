@@ -113,11 +113,17 @@ int main(int argc, char *argv[])
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
     const bool desktopType = parser.isSet(QStringLiteral("desktop-type"));
     if (window) {
-        auto settle = [window, desktopType] {
+        auto settle = [window, desktopType, &model] {
+            if (!model.widgetEnabled()) {
+                window->hide();
+                return;
+            }
+            window->show();
             placeOnDesktop(window);
             applyX11DesktopHints(window, desktopType);
         };
         settle();
+        QObject::connect(&model, &DeskModel::widgetEnabledChanged, window, settle);
         QObject::connect(window, &QWindow::visibleChanged, window, [settle](bool visible) {
             if (visible)
                 settle();

@@ -300,8 +300,15 @@ Window {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
             }
-            Item { Layout.fillWidth: true }
-            Button { text: "Закрыть"; onClicked: settings.close() }
+            RowLayout {
+                Layout.fillWidth: true
+                Button {
+                    text: desk.widgetEnabled ? "Выключить виджет" : "Включить виджет"
+                    onClicked: desk.setWidgetEnabled(!desk.widgetEnabled)
+                }
+                Item { Layout.fillWidth: true }
+                Button { text: "Закрыть"; onClicked: settings.close() }
+            }
         }
     }
 
