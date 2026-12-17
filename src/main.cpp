@@ -18,14 +18,31 @@
 
 namespace {
 
+QScreen *laptopScreen()
+{
+    const auto screens = QGuiApplication::screens();
+    for (QScreen *screen : screens) {
+        const QString name = screen->name().toLower();
+        if (name.contains(QLatin1String("lvds")) || name.contains(QLatin1String("edp"))
+            || name.contains(QLatin1String("laptop")))
+            return screen;
+    }
+    return QGuiApplication::primaryScreen();
+}
+
 void placeOnDesktop(QQuickWindow *window)
 {
-    QRect all;
-    const auto screens = QGuiApplication::screens();
-    for (QScreen *screen : screens)
-        all |= screen->geometry();
-    if (all.isValid())
-        window->setGeometry(all);
+    static bool busy = false;
+    if (busy)
+        return;
+    busy = true;
+    QScreen *screen = laptopScreen();
+    if (screen) {
+        const QRect geometry = screen->geometry();
+        window->setGeometry(geometry);
+        moveX11Window(window, geometry);
+    }
+    busy = false;
 }
 
 } // namespace
@@ -94,14 +111,20 @@ int main(int argc, char *argv[])
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
     const bool desktopType = parser.isSet(QStringLiteral("desktop-type"));
     if (window) {
-        placeOnDesktop(window);
         applyX11DesktopHints(window, desktopType);
+        placeOnDesktop(window);
         QObject::connect(window, &QWindow::visibleChanged, window, [window, desktopType](bool visible) {
-            if (visible)
-                applyX11DesktopHints(window, desktopType);
+            if (!visible)
+                return;
+            applyX11DesktopHints(window, desktopType);
+            placeOnDesktop(window);
         });
-        QTimer::singleShot(400, window, [window, desktopType] { applyX11DesktopHints(window, desktopType); });
-        for (QScreen *screen : QGuiApplication::screens()) {
+        QTimer::singleShot(400, window, [window, desktopType] {
+            applyX11DesktopHints(window, desktopType);
+            placeOnDesktop(window);
+        });
+        QTimer::singleShot(1200, window, [window] { placeOnDesktop(window); });
+        if (QScreen *screen = laptopScreen()) {
             QObject::connect(screen, &QScreen::geometryChanged, window, [window](const QRect &) {
                 placeOnDesktop(window);
             });

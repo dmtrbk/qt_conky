@@ -3,6 +3,8 @@
 #include <QGuiApplication>
 #include <QWindow>
 
+#include <cstdlib>
+
 #if defined(GOTHAM_HAVE_XCB)
 #include <xcb/xcb.h>
 #include <xcb/xcb_ewmh.h>
@@ -26,8 +28,10 @@ void applyX11DesktopHints(QWindow *window, bool desktopType)
     if (!xcb_ewmh_init_atoms_replies(&ewmh, cookie, nullptr))
         return;
 
+    // Mutter кладёт обычное XWayland-окно на другой монитор и игнорирует координаты.
+    // UTILITY позицию сохраняет, поэтому виджет остаётся на экране ноутбука.
     xcb_atom_t type = desktopType ? ewmh._NET_WM_WINDOW_TYPE_DESKTOP
-                                  : ewmh._NET_WM_WINDOW_TYPE_NORMAL;
+                                  : ewmh._NET_WM_WINDOW_TYPE_UTILITY;
     xcb_ewmh_set_wm_window_type(&ewmh, wid, 1, &type);
 
     xcb_atom_t states[] = {
@@ -48,5 +52,56 @@ void applyX11DesktopHints(QWindow *window, bool desktopType)
 #else
     Q_UNUSED(window);
     Q_UNUSED(desktopType);
+#endif
+}
+
+void moveX11Window(QWindow *window, const QRect &rect)
+{
+#if defined(GOTHAM_HAVE_XCB)
+    if (!window || !rect.isValid())
+        return;
+    auto *x11 = qApp->nativeInterface<QNativeInterface::QX11Application>();
+    if (!x11 || !x11->connection())
+        return;
+
+    xcb_connection_t *connection = x11->connection();
+    const xcb_window_t wid = static_cast<xcb_window_t>(window->winId());
+    xcb_get_geometry_reply_t *current = xcb_get_geometry_reply(connection, xcb_get_geometry(connection, wid), nullptr);
+    const bool already = current && current->x == rect.x() && current->y == rect.y()
+        && current->width == rect.width() && current->height == rect.height();
+    std::free(current);
+    if (already)
+        return;
+
+    const uint32_t values[] = {
+        static_cast<uint32_t>(rect.x()),
+        static_cast<uint32_t>(rect.y()),
+        static_cast<uint32_t>(rect.width()),
+        static_cast<uint32_t>(rect.height()),
+    };
+    // Mutter принимает координаты, только если окно в этот момент скрыто.
+    xcb_unmap_window(connection, wid);
+    xcb_configure_window(connection, wid,
+                         XCB_CONFIG_WINDOW_X | XCB_CONFIG_WINDOW_Y | XCB_CONFIG_WINDOW_WIDTH
+                             | XCB_CONFIG_WINDOW_HEIGHT,
+                         values);
+
+    xcb_ewmh_connection_t ewmh;
+    xcb_intern_atom_cookie_t *cookie = xcb_ewmh_init_atoms(connection, &ewmh);
+    if (xcb_ewmh_init_atoms_replies(&ewmh, cookie, nullptr)) {
+        const auto flags = static_cast<xcb_ewmh_moveresize_window_opt_flags_t>(
+            XCB_EWMH_MOVERESIZE_WINDOW_X | XCB_EWMH_MOVERESIZE_WINDOW_Y | XCB_EWMH_MOVERESIZE_WINDOW_WIDTH
+            | XCB_EWMH_MOVERESIZE_WINDOW_HEIGHT);
+        xcb_ewmh_request_moveresize_window(&ewmh, 0, wid, XCB_GRAVITY_NORTH_WEST,
+                                           XCB_EWMH_CLIENT_SOURCE_TYPE_NORMAL, flags,
+                                           static_cast<uint32_t>(rect.x()), static_cast<uint32_t>(rect.y()),
+                                           static_cast<uint32_t>(rect.width()), static_cast<uint32_t>(rect.height()));
+        xcb_ewmh_connection_wipe(&ewmh);
+    }
+    xcb_map_window(connection, wid);
+    xcb_flush(connection);
+#else
+    Q_UNUSED(window);
+    Q_UNUSED(rect);
 #endif
 }
