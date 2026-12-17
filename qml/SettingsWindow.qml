@@ -108,63 +108,84 @@ Window {
         }
 
         Label { text: "Почта IMAP"; color: "#467f77"; font.bold: true }
-        ListView {
+        Flickable {
             Layout.fillWidth: true
             Layout.fillHeight: true
+            contentHeight: mailEditors.implicitHeight
             clip: true
-            model: mailModel
-            delegate: ColumnLayout {
-                required property int index
-                required property string name
-                required property string host
-                required property string port
-                required property string user
-                width: ListView.view.width
-                RowLayout {
-                    Layout.fillWidth: true
-                    TextField {
-                        Layout.preferredWidth: 90
-                        placeholderText: "имя"
-                        color: "#EAEAEA"
-                        background: Rectangle { color: "#22262c" }
-                        Component.onCompleted: text = name
-                        onEditingFinished: mailModel.setProperty(index, "name", text)
-                    }
-                    TextField {
-                        Layout.fillWidth: true
-                        placeholderText: "imap.gmail.com"
-                        color: "#EAEAEA"
-                        background: Rectangle { color: "#22262c" }
-                        Component.onCompleted: text = host
-                        onEditingFinished: mailModel.setProperty(index, "host", text)
-                    }
-                    TextField {
-                        Layout.preferredWidth: 60
-                        placeholderText: "993"
-                        color: "#EAEAEA"
-                        background: Rectangle { color: "#22262c" }
-                        Component.onCompleted: text = port
-                        onEditingFinished: mailModel.setProperty(index, "port", text)
-                    }
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    TextField {
-                        Layout.fillWidth: true
-                        placeholderText: "логин"
-                        color: "#EAEAEA"
-                        background: Rectangle { color: "#22262c" }
-                        Component.onCompleted: text = user
-                        onEditingFinished: mailModel.setProperty(index, "user", text)
-                    }
-                    TextField {
-                        Layout.fillWidth: true
-                        placeholderText: "пароль, пусто = не менять"
-                        echoMode: TextInput.Password
-                        color: "#EAEAEA"
-                        background: Rectangle { color: "#22262c" }
-                        onTextEdited: mailModel.setProperty(index, "password", text)
-                        onEditingFinished: if (text.length > 0) mailModel.setProperty(index, "password", text)
+            Column {
+                id: mailEditors
+                width: parent.width
+                spacing: 8
+                Repeater {
+                    id: mailRepeater
+                    model: mailModel
+                    delegate: Column {
+                        required property int index
+                        required property string name
+                        required property string host
+                        required property string port
+                        required property string user
+                        width: mailEditors.width
+                        spacing: 4
+                        property alias nameText: nameField.text
+                        property alias hostText: hostField.text
+                        property alias portText: portField.text
+                        property alias userText: userField.text
+                        property alias passwordText: passwordField.text
+                        Row {
+                            spacing: 6
+                            width: parent.width
+                            TextField {
+                                id: nameField
+                                width: 90
+                                placeholderText: "имя"
+                                color: "#EAEAEA"
+                                placeholderTextColor: "#666"
+                                background: Rectangle { color: "#22262c" }
+                                Component.onCompleted: text = name
+                            }
+                            TextField {
+                                id: hostField
+                                width: parent.width - 170
+                                placeholderText: "imap.gmail.com"
+                                color: "#EAEAEA"
+                                placeholderTextColor: "#666"
+                                background: Rectangle { color: "#22262c" }
+                                Component.onCompleted: text = host
+                            }
+                            TextField {
+                                id: portField
+                                width: 60
+                                placeholderText: "993"
+                                color: "#EAEAEA"
+                                placeholderTextColor: "#666"
+                                background: Rectangle { color: "#22262c" }
+                                Component.onCompleted: text = port
+                            }
+                        }
+                        Row {
+                            spacing: 6
+                            width: parent.width
+                            TextField {
+                                id: userField
+                                width: (parent.width - 6) / 2
+                                placeholderText: "логин"
+                                color: "#EAEAEA"
+                                placeholderTextColor: "#666"
+                                background: Rectangle { color: "#22262c" }
+                                Component.onCompleted: text = user
+                            }
+                            TextField {
+                                id: passwordField
+                                width: (parent.width - 6) / 2
+                                placeholderText: "новый пароль, пусто = не менять"
+                                echoMode: TextInput.Password
+                                color: "#EAEAEA"
+                                placeholderTextColor: "#666"
+                                background: Rectangle { color: "#22262c" }
+                            }
+                        }
                     }
                 }
             }
@@ -179,18 +200,25 @@ Window {
                 onClicked: {
                     mailStatus.text = "Сохраняю…"
                     const rows = []
-                    for (let i = 0; i < mailModel.count; ++i) {
-                        const row = mailModel.get(i)
+                    let typed = 0
+                    for (let i = 0; i < mailRepeater.count; ++i) {
+                        const item = mailRepeater.itemAt(i)
+                        if (!item)
+                            continue
+                        if (item.passwordText.length > 0)
+                            typed += 1
                         rows.push({
-                            name: row.name,
-                            host: row.host,
-                            port: Number(row.port),
-                            user: row.user,
-                            password: row.password || ""
+                            name: item.nameText,
+                            host: item.hostText,
+                            port: Number(item.portText),
+                            user: item.userText,
+                            password: item.passwordText
                         })
                     }
                     desk.saveMailEditor(rows)
-                    mailStatus.text = "Почта сохранена"
+                    mailStatus.text = typed > 0
+                            ? ("Почта сохранена, новых паролей: " + typed)
+                            : "Пароль пустой, оставлен прежний"
                 }
             }
             Label {
@@ -198,6 +226,8 @@ Window {
                 text: ""
                 color: "#FFA300"
                 font.pixelSize: 14
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
             }
             Item { Layout.fillWidth: true }
             Button { text: "Закрыть"; onClicked: settings.close() }
