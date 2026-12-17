@@ -163,7 +163,8 @@ Window {
                         echoMode: TextInput.Password
                         color: "#EAEAEA"
                         background: Rectangle { color: "#22262c" }
-                        onTextChanged: mailModel.setProperty(index, "password", text)
+                        onTextEdited: mailModel.setProperty(index, "password", text)
+                        onEditingFinished: if (text.length > 0) mailModel.setProperty(index, "password", text)
                     }
                 }
             }
@@ -176,6 +177,7 @@ Window {
             Button {
                 text: "Сохранить почту"
                 onClicked: {
+                    settings.forceActiveFocus()
                     const rows = []
                     for (let i = 0; i < mailModel.count; ++i) {
                         const row = mailModel.get(i)
@@ -188,7 +190,13 @@ Window {
                         })
                     }
                     desk.saveMailEditor(rows)
+                    mailStatus.text = "Почта сохранена"
                 }
+            }
+            Label {
+                id: mailStatus
+                text: ""
+                color: "#a1ccea"
             }
             Item { Layout.fillWidth: true }
             Button { text: "Закрыть"; onClicked: settings.close() }
