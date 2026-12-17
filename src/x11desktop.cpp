@@ -48,7 +48,7 @@ void applyX11DesktopHints(QWindow *window, bool desktopType)
     xcb_ewmh_set_wm_desktop(&ewmh, wid, 0xFFFFFFFFu);
     xcb_ewmh_request_change_wm_desktop(&ewmh, 0, wid, 0xFFFFFFFFu, XCB_EWMH_CLIENT_SOURCE_TYPE_NORMAL);
 
-    const char wmClass[] = "qt_conky\0qt_conky";
+    const char wmClass[] = "qt_widjet\0qt_widjet";
     xcb_change_property(connection, XCB_PROP_MODE_REPLACE, wid, XCB_ATOM_WM_CLASS,
                         XCB_ATOM_STRING, 8, sizeof(wmClass), wmClass);
 

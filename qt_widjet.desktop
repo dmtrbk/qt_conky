@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=qt_widjet
+Comment=Прозрачный виджет рабочего стола
+Exec=qt_conky
+Terminal=false
+Categories=Utility;
+StartupNotify=false
+StartupWMClass=qt_widjet

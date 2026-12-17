@@ -66,6 +66,8 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("qt_conky"));
     QCoreApplication::setOrganizationName(QStringLiteral("qt_conky"));
+    QGuiApplication::setApplicationDisplayName(QStringLiteral("qt_widjet"));
+    QGuiApplication::setDesktopFileName(QStringLiteral("qt_widjet"));
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
     QCommandLineParser parser;

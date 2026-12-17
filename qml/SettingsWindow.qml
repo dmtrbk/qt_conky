@@ -6,7 +6,7 @@ Window {
     id: settings
     width: 560
     height: 680
-    title: "qt_conky"
+    title: "qt_widjet"
     color: "#16181c"
     flags: Qt.Dialog | Qt.WindowStaysOnTopHint
 

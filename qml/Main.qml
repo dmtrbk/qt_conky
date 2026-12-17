@@ -5,7 +5,7 @@ Window {
     id: shell
     visible: desk.widgetEnabled
     color: "transparent"
-    title: "qt_conky"
+    title: "qt_widjet"
     flags: Qt.FramelessWindowHint | Qt.WindowStaysOnBottomHint | Qt.WindowDoesNotAcceptFocus
            | Qt.WindowTransparentForInput | Qt.NoDropShadowWindowHint
 
