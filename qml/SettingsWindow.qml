@@ -31,6 +31,22 @@ Window {
         anchors.margins: 16
         spacing: 8
 
+        Flickable {
+            id: formScroll
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+            contentWidth: width
+            contentHeight: form.implicitHeight
+            flickableDirection: Flickable.VerticalFlick
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AlwaysOn }
+
+            ColumnLayout {
+                id: form
+                width: formScroll.width - 14
+                spacing: 8
+
         Label {
             text: "Город и почта"
             color: "#EAEAEA"
@@ -108,7 +124,7 @@ Window {
         }
         ListView {
             Layout.fillWidth: true
-            Layout.preferredHeight: 120
+            Layout.preferredHeight: desk.cityResults.length > 0 ? 100 : 0
             clip: true
             model: desk.cityResults
             delegate: ItemDelegate {
@@ -178,17 +194,12 @@ Window {
             onClicked: desk.saveApiKey(keyField.text)
         }
 
-        Label { text: "Почта IMAP"; color: "#467f77"; font.bold: true }
-        Flickable {
+        Column {
+            id: mailEditors
             Layout.fillWidth: true
-            Layout.fillHeight: true
-            contentHeight: mailEditors.implicitHeight
-            clip: true
-            Column {
-                id: mailEditors
-                width: parent.width
-                spacing: 8
-                Repeater {
+            spacing: 8
+            Label { text: "Почта IMAP"; color: "#467f77"; font.bold: true }
+            Repeater {
                     id: mailRepeater
                     model: mailModel
                     delegate: Column {
@@ -235,32 +246,35 @@ Window {
                                 Component.onCompleted: text = port
                             }
                         }
-                        Row {
-                            spacing: 6
+                        TextField {
+                            id: userField
                             width: parent.width
-                            TextField {
-                                id: userField
-                                width: (parent.width - 6) / 2
-                                placeholderText: "логин"
-                                color: "#EAEAEA"
-                                placeholderTextColor: "#666"
-                                background: Rectangle { color: "#22262c" }
-                                Component.onCompleted: text = user
-                            }
-                            TextField {
-                                id: passwordField
-                                width: (parent.width - 6) / 2
-                                placeholderText: "новый пароль, пусто = не менять"
-                                echoMode: TextInput.Password
-                                color: "#EAEAEA"
-                                placeholderTextColor: "#666"
-                                background: Rectangle { color: "#22262c" }
-                            }
+                            placeholderText: "логин"
+                            color: "#EAEAEA"
+                            placeholderTextColor: "#666"
+                            background: Rectangle { color: "#22262c"; radius: 3 }
+                            Component.onCompleted: text = user
+                        }
+                        Label {
+                            text: (name || "ящик") + ", пароль"
+                            color: "#a1ccea"
+                        }
+                        TextField {
+                            id: passwordField
+                            width: parent.width
+                            height: 36
+                            placeholderText: "пароль, пустое поле не меняет старый"
+                            echoMode: TextInput.Password
+                            color: "#EAEAEA"
+                            placeholderTextColor: "#a1ccea"
+                            background: Rectangle { color: "#22262c"; radius: 3; border.color: "#467f77" }
                         }
                     }
                 }
+        }
             }
         }
+
         RowLayout {
             Button {
                 text: "Добавить ящик"
@@ -321,5 +335,11 @@ Window {
     onVisibleChanged: if (visible) {
         reloadMail()
         reloadPlace()
+        Qt.callLater(function() {
+            Qt.callLater(function() {
+                const maxY = Math.max(0, formScroll.contentHeight - formScroll.height)
+                formScroll.contentY = Math.min(Math.max(0, mailEditors.y), maxY)
+            })
+        })
     }
 }
