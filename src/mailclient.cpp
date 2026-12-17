@@ -129,7 +129,9 @@ QVariantList checkAccounts(const QVariantList &accounts)
         const QVariantMap account = item.toMap();
         const QString user = account.value(QStringLiteral("user")).toString();
         const QString password = account.value(QStringLiteral("password")).toString();
-        const QString host = account.value(QStringLiteral("host")).toString();
+        QString host = account.value(QStringLiteral("host")).toString();
+        if (host == QLatin1String("imap.yandex.ru") || host == QLatin1String("imap.yandex.com"))
+            host = QStringLiteral("imap.yandex.kz");
         if (user.isEmpty() || password.isEmpty() || host.isEmpty())
             continue;
         int port = account.value(QStringLiteral("port")).toInt();

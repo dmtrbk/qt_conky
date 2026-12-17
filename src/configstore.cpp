@@ -147,7 +147,7 @@ QVariantMap ConfigStore::legacyMail(const QString &path, const QString &fallback
     QVariantMap values;
     if (!legacyAssigns(path, &values))
         return {};
-    const QString host = values.value(QStringLiteral("server")).toString().trimmed();
+    QString host = values.value(QStringLiteral("server")).toString().trimmed();
     const QString user = values.value(QStringLiteral("username")).toString().trimmed();
     QString pass = values.value(QStringLiteral("password")).toString();
     if (pass.isEmpty())
@@ -160,8 +160,11 @@ QVariantMap ConfigStore::legacyMail(const QString &path, const QString &fallback
     QString name = fallbackName;
     if (host.contains(QStringLiteral("gmail"), Qt::CaseInsensitive))
         name = QStringLiteral("Gmail");
-    else if (host.contains(QStringLiteral("yandex"), Qt::CaseInsensitive))
+    else if (host.contains(QStringLiteral("yandex"), Qt::CaseInsensitive)
+             || host.contains(QStringLiteral("ya.ru"), Qt::CaseInsensitive))
         name = QStringLiteral("Yandex");
+    if (host == QLatin1String("imap.yandex.ru") || host == QLatin1String("imap.yandex.com"))
+        host = QStringLiteral("imap.yandex.kz");
     return {
         {QStringLiteral("name"), name},
         {QStringLiteral("host"), host},
