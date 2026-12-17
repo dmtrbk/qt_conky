@@ -157,30 +157,12 @@ Item {
             T {
                 visible: !!desk.battery.present
                 text: "Состояние:  " + (desk.battery.status || "")
-            }
-            T {
-                visible: !!desk.battery.present
-                text: "Заряд:  " + (desk.battery.percent || 0) + "%"
-                tone: (desk.battery.percent || 0) < 50 ? "accent" : "value"
-            }
-            Rectangle {
-                visible: !!desk.battery.present
-                width: parent.width
-                height: 8
-                color: "#303030"
-                Rectangle {
-                    width: parent.width * Math.max(0, Math.min(100, desk.battery.percent || 0)) / 100
-                    height: parent.height
-                    color: (desk.battery.percent || 0) < 50 ? "#8aafbf" : "#3a6a64"
-                }
+                      + "    Заряд:  " + (desk.battery.percent || 0) + "%"
             }
             T {
                 visible: !!desk.battery.present
                 text: "Адаптер:  " + (desk.battery.adapter || "")
-            }
-            T {
-                visible: !!desk.battery.present
-                text: "Время:  " + (desk.battery.time || "—")
+                      + "    Время:  " + (desk.battery.time || "—")
             }
         }
     }
