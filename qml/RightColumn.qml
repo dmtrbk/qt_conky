@@ -174,7 +174,7 @@ Item {
                     delegate: Column {
                         required property var modelData
                         spacing: 1
-                        width: 64
+                        width: 72
                         T { text: modelData.label; tone: "label"; anchors.horizontalCenter: parent.horizontalCenter }
                         WeatherIcon {
                             width: 42
@@ -184,6 +184,7 @@ Item {
                         }
                         T { text: modelData.minText; font.pixelSize: 11; anchors.horizontalCenter: parent.horizontalCenter }
                         T { text: modelData.maxText; font.pixelSize: 11; anchors.horizontalCenter: parent.horizontalCenter }
+                        T { text: modelData.windText; font.pixelSize: 10; anchors.horizontalCenter: parent.horizontalCenter }
                     }
                 }
             }

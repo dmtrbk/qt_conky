@@ -202,6 +202,7 @@ void WeatherClient::gotForecast(const QByteArray &body, const QString &error, co
             QDate date;
             double tmin = 1e9;
             double tmax = -1e9;
+            double wind = 0;
             QString icon;
             int bestHour = 99;
         };
@@ -228,6 +229,7 @@ void WeatherClient::gotForecast(const QByteArray &body, const QString &error, co
             const QJsonObject main = item.value(QStringLiteral("main")).toObject();
             bucket.tmin = qMin(bucket.tmin, main.value(QStringLiteral("temp_min")).toDouble());
             bucket.tmax = qMax(bucket.tmax, main.value(QStringLiteral("temp_max")).toDouble());
+            bucket.wind = qMax(bucket.wind, item.value(QStringLiteral("wind")).toObject().value(QStringLiteral("speed")).toDouble());
             const int hourGap = qAbs(when.time().hour() - 13);
             if (hourGap < bucket.bestHour) {
                 bucket.bestHour = hourGap;
@@ -243,6 +245,7 @@ void WeatherClient::gotForecast(const QByteArray &body, const QString &error, co
             day.insert(QStringLiteral("icon"), bucket.icon);
             day.insert(QStringLiteral("minText"), QString::number(qRound(bucket.tmin)) + QStringLiteral("°"));
             day.insert(QStringLiteral("maxText"), QString::number(qRound(bucket.tmax)) + QStringLiteral("°"));
+            day.insert(QStringLiteral("windText"), QString::number(qRound(bucket.wind)) + QStringLiteral(" м/с"));
             days.push_back(day);
         }
     }
