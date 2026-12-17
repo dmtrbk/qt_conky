@@ -45,15 +45,15 @@ Item {
                 Rectangle {
                     width: parent.width * Math.max(0, Math.min(100, desk.network.signal || 0)) / 100
                     height: parent.height
-                    color: "#467f77"
+                    color: "#3a6a64"
                 }
             }
             T { text: "Вниз:  " + (desk.network.down || "") + "    Вверх:  " + (desk.network.up || "") }
             Row {
                 width: parent.width
                 spacing: 4
-                Sparkline { width: (parent.width - 4) / 2; height: 12; samples: desk.network.downHist; stroke: "#00ff00" }
-                Sparkline { width: (parent.width - 4) / 2; height: 12; samples: desk.network.upHist; stroke: "#ff5555" }
+                Sparkline { width: (parent.width - 4) / 2; height: 12; samples: desk.network.downHist; stroke: "#3d8f4a" }
+                Sparkline { width: (parent.width - 4) / 2; height: 12; samples: desk.network.upHist; stroke: "#b85a5a" }
             }
             T { text: "Всего вниз:  " + (desk.network.totalDown || "") + "   вверх:  " + (desk.network.totalUp || ""); font.pixelSize: 11 }
             T { text: "Входящие:  " + desk.inbound + "    Исходящие:  " + desk.outbound }
@@ -85,7 +85,7 @@ Item {
                         Rectangle {
                             anchors.fill: parent
                             radius: 2
-                            color: modelData.today ? "#33FFA300" : "transparent"
+                            color: modelData.today ? "#33c4892a" : "transparent"
                         }
                         T {
                             anchors.centerIn: parent
@@ -114,18 +114,18 @@ Item {
                     Row {
                         spacing: 0
                         visible: modelData.name === "Gmail"
-                        T { text: "G"; color: "#00BFFF"; font.pixelSize: 16 }
-                        T { text: "o"; color: "#DC143C"; font.pixelSize: 16 }
-                        T { text: "o"; color: "#CD853F"; font.pixelSize: 16 }
-                        T { text: "g"; color: "#00BFFF"; font.pixelSize: 16 }
-                        T { text: "l"; color: "#3CB371"; font.pixelSize: 16 }
-                        T { text: "e"; color: "#CD5C5C"; font.pixelSize: 16 }
+                        T { text: "G"; color: "#5aa8c4"; font.pixelSize: 16 }
+                        T { text: "o"; color: "#b85a62"; font.pixelSize: 16 }
+                        T { text: "o"; color: "#a88858"; font.pixelSize: 16 }
+                        T { text: "g"; color: "#5aa8c4"; font.pixelSize: 16 }
+                        T { text: "l"; color: "#5a9474"; font.pixelSize: 16 }
+                        T { text: "e"; color: "#a86a66"; font.pixelSize: 16 }
                     }
                     Row {
                         spacing: 0
                         visible: modelData.name === "Yandex"
-                        T { text: "Y"; color: "#ff3333"; font.pixelSize: 16 }
-                        T { text: "andex"; color: "#EAEAEA"; font.pixelSize: 16 }
+                        T { text: "Y"; color: "#c45454"; font.pixelSize: 16 }
+                        T { text: "andex"; color: "#c4c4c4"; font.pixelSize: 16 }
                     }
                     T {
                         visible: modelData.name !== "Gmail" && modelData.name !== "Yandex"

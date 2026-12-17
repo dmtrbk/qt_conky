@@ -3,7 +3,7 @@ import QtQuick
 Canvas {
     id: canvas
     property var samples: []
-    property color stroke: "#467f77"
+    property color stroke: "#3a6a64"
     property real ceiling: 0
     implicitHeight: 12
     onSamplesChanged: requestPaint()

@@ -103,8 +103,8 @@ Item {
             Row {
                 width: parent.width
                 spacing: 4
-                Sparkline { width: (parent.width - 4) / 2; height: 12; samples: desk.diskio.writeHist; stroke: "#467f77" }
-                Sparkline { width: (parent.width - 4) / 2; height: 12; samples: desk.diskio.readHist; stroke: "#a1ccea" }
+                Sparkline { width: (parent.width - 4) / 2; height: 12; samples: desk.diskio.writeHist; stroke: "#3a6a64" }
+                Sparkline { width: (parent.width - 4) / 2; height: 12; samples: desk.diskio.readHist; stroke: "#8aafbf" }
             }
             Row {
                 width: parent.width
@@ -132,7 +132,7 @@ Item {
                         Rectangle {
                             width: parent.width * Math.max(0, Math.min(100, modelData.percent)) / 100
                             height: parent.height
-                            color: "#467f77"
+                            color: "#3a6a64"
                         }
                     }
                     T { text: modelData.percent + "%"; width: 36; font.pixelSize: 11; tone: "accent" }
@@ -171,7 +171,7 @@ Item {
                 Rectangle {
                     width: parent.width * Math.max(0, Math.min(100, desk.battery.percent || 0)) / 100
                     height: parent.height
-                    color: (desk.battery.percent || 0) < 50 ? "#a1ccea" : "#467f77"
+                    color: (desk.battery.percent || 0) < 50 ? "#8aafbf" : "#3a6a64"
                 }
             }
             T {

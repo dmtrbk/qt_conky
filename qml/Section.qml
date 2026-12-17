@@ -15,7 +15,7 @@ Column {
     Rectangle {
         width: root.width
         height: 1
-        color: "#467f77"
+        color: "#3a6a64"
     }
     Column {
         id: body

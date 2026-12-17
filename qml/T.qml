@@ -2,11 +2,11 @@ import QtQuick
 
 Text {
     property string tone: "value"
-    color: tone === "label" ? "#467f77"
-         : tone === "accent" ? "#a1ccea"
-         : tone === "orange" ? "#FFA300"
-         : tone === "clock" ? "#EAEAEA"
-         : "#979797"
+    color: tone === "label" ? "#3a6a64"
+         : tone === "accent" ? "#8aafbf"
+         : tone === "orange" ? "#c4892a"
+         : tone === "clock" ? "#c4c4c4"
+         : "#7d7d7d"
     font.family: tone === "clock" ? "Impact" : "Liberation Mono"
     font.bold: true
     font.pixelSize: 12
