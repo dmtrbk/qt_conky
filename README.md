@@ -27,7 +27,7 @@ cmake --build build -j4
 
 ## Ключ OpenWeather
 
-Погода ходит в OpenWeatherMap: текущие условия `data/2.5/weather` (`units=metric`, `lang=ru`) и, если ключ пускает, прогноз `data/2.5/forecast` на несколько дней. Город не зашит в программу.
+Источник выбирается в настройках и пишется в поле `weather_source`. По умолчанию `open-meteo`: тот же сервис, что у часов Gotham, `https://api.open-meteo.com/v1/forecast`, без ключа, ветер в м/с, точка только по координатам. `openweather` ходит в OpenWeatherMap: текущие условия `data/2.5/weather` (`units=metric`, `lang=ru`) и прогноз `data/2.5/forecast`. Город не зашит в программу.
 
 Ключ берётся так:
 

@@ -23,7 +23,7 @@ DeskModel::DeskModel(const QString &platformNote, QObject *parent)
         if (m_blockCityFetch)
             return;
         pushOverrides();
-        m_weatherClient.setApiKey(m_config.apiKey());
+        bindWeatherClient();
         m_mailClient.setAccounts(m_config.mailAccounts());
         refreshWeather();
         refreshMail();
@@ -80,7 +80,7 @@ DeskModel::DeskModel(const QString &platformNote, QObject *parent)
     ipTimer->start(30 * 60 * 1000);
 
     pushOverrides();
-    m_weatherClient.setApiKey(m_config.apiKey());
+    bindWeatherClient();
     m_mailClient.setAccounts(m_config.mailAccounts());
     m_thread.start();
     refreshWeather();
@@ -129,6 +129,22 @@ bool DeskModel::apiKeyFromEnv() const
     return m_config.apiKeyFromEnv();
 }
 
+QString DeskModel::weatherSource() const
+{
+    return m_config.weatherSource();
+}
+
+void DeskModel::bindWeatherClient()
+{
+    m_weatherClient.setApiKey(m_config.apiKey());
+    m_weatherClient.setSource(m_config.weatherSource());
+}
+
+void DeskModel::setWeatherSource(const QString &source)
+{
+    m_config.setWeatherSource(source);
+}
+
 QVariantList DeskModel::mailEditor() const
 {
     QVariantList rows;
@@ -149,7 +165,7 @@ void DeskModel::searchCity(const QString &query)
 {
     m_searchNote = QStringLiteral("поиск…");
     emit searchChanged();
-    m_weatherClient.setApiKey(m_config.apiKey());
+    bindWeatherClient();
     m_weatherClient.search(query);
 }
 
@@ -249,7 +265,7 @@ void DeskModel::saveMailEditor(const QVariantList &rows)
 
 void DeskModel::refreshWeather()
 {
-    m_weatherClient.setApiKey(m_config.apiKey());
+    bindWeatherClient();
     m_weatherClient.fetch(m_config.city());
 }
 

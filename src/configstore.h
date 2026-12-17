@@ -18,9 +18,11 @@ public:
     QVariantList mailAccounts() const;
     QString interfaceOverride() const;
     QString diskOverride() const;
+    QString weatherSource() const;
 
     void setApiKey(const QString &key);
     void setCity(const QVariantMap &city);
+    void setWeatherSource(const QString &source);
     void setMailAccounts(const QVariantList &accounts);
 
 signals:

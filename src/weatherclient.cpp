@@ -30,6 +30,78 @@ QString russianError(const QByteArray &body, const QString &fallback)
     return fallback;
 }
 
+QString wmoText(int code)
+{
+    switch (code) {
+    case 0: return QStringLiteral("ясно");
+    case 1: return QStringLiteral("малооблачно");
+    case 2: return QStringLiteral("облачно");
+    case 3: return QStringLiteral("пасмурно");
+    case 45:
+    case 48: return QStringLiteral("туман");
+    case 51:
+    case 53:
+    case 55: return QStringLiteral("морось");
+    case 56:
+    case 57: return QStringLiteral("ледяная морось");
+    case 61:
+    case 63: return QStringLiteral("дождь");
+    case 65: return QStringLiteral("ливень");
+    case 66:
+    case 67: return QStringLiteral("ледяной дождь");
+    case 71:
+    case 73:
+    case 77: return QStringLiteral("снег");
+    case 75: return QStringLiteral("сильный снег");
+    case 80:
+    case 81: return QStringLiteral("ливень");
+    case 82: return QStringLiteral("сильный ливень");
+    case 85: return QStringLiteral("снег");
+    case 86: return QStringLiteral("сильный снег");
+    case 95:
+    case 96: return QStringLiteral("гроза");
+    case 99: return QStringLiteral("гроза с градом");
+    default: return QStringLiteral("облачно");
+    }
+}
+
+QString wmoIcon(int code, bool day)
+{
+    const char *base = "03";
+    switch (code) {
+    case 0: base = "01"; break;
+    case 1: base = "02"; break;
+    case 2: base = "03"; break;
+    case 3: base = "04"; break;
+    case 45:
+    case 48: base = "50"; break;
+    case 51:
+    case 53:
+    case 55:
+    case 56:
+    case 57:
+    case 80:
+    case 81:
+    case 82: base = "09"; break;
+    case 61:
+    case 63:
+    case 65:
+    case 66:
+    case 67: base = "10"; break;
+    case 71:
+    case 73:
+    case 75:
+    case 77:
+    case 85:
+    case 86: base = "13"; break;
+    case 95:
+    case 96:
+    case 99: base = "11"; break;
+    default: break;
+    }
+    return QString::fromLatin1(base) + (day ? QLatin1Char('d') : QLatin1Char('n'));
+}
+
 bool httpOk(const QByteArray &body)
 {
     const QJsonDocument doc = QJsonDocument::fromJson(body);
@@ -53,6 +125,13 @@ WeatherClient::WeatherClient(QObject *parent)
 void WeatherClient::setApiKey(const QString &key)
 {
     m_key = key.trimmed();
+}
+
+void WeatherClient::setSource(const QString &source)
+{
+    m_source = source == QLatin1String("openweather")
+        ? QStringLiteral("openweather")
+        : QStringLiteral("open-meteo");
 }
 
 void WeatherClient::get(const QUrl &url, const std::function<void(QByteArray, QString)> &done)
@@ -113,6 +192,10 @@ void WeatherClient::fetch(const QVariantMap &city)
 {
     const int generation = ++m_generation;
     m_city = city;
+    if (m_source != QLatin1String("openweather")) {
+        fetchOpenMeteo(generation);
+        return;
+    }
     if (m_key.isEmpty()) {
         emit ready({}, {}, QStringLiteral("нет ключа API"));
         return;
@@ -258,8 +341,142 @@ void WeatherClient::gotForecast(const QByteArray &body, const QString &error, co
     emit ready(current, days, {});
 }
 
+void WeatherClient::fetchOpenMeteo(int generation)
+{
+    const double lat = m_city.value(QStringLiteral("lat")).toDouble();
+    const double lon = m_city.value(QStringLiteral("lon")).toDouble();
+    if (qAbs(lat) < 0.0001 && qAbs(lon) < 0.0001) {
+        emit ready({}, {}, QStringLiteral("для Open-Meteo нужны координаты"));
+        return;
+    }
+    QUrl url(QStringLiteral("https://api.open-meteo.com/v1/forecast"));
+    QUrlQuery query;
+    query.addQueryItem(QStringLiteral("latitude"), QString::number(lat, 'f', 6));
+    query.addQueryItem(QStringLiteral("longitude"), QString::number(lon, 'f', 6));
+    query.addQueryItem(QStringLiteral("current"),
+                       QStringLiteral("temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day"));
+    query.addQueryItem(QStringLiteral("daily"),
+                       QStringLiteral("weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max"));
+    query.addQueryItem(QStringLiteral("timezone"), QStringLiteral("auto"));
+    query.addQueryItem(QStringLiteral("forecast_days"), QStringLiteral("4"));
+    query.addQueryItem(QStringLiteral("wind_speed_unit"), QStringLiteral("ms"));
+    url.setQuery(query);
+    get(url, [this, generation](QByteArray body, QString error) {
+        if (generation != m_generation)
+            return;
+        gotOpenMeteo(body, error);
+    });
+}
+
+void WeatherClient::gotOpenMeteo(const QByteArray &body, const QString &error)
+{
+    const QJsonObject root = QJsonDocument::fromJson(body).object();
+    if (!error.isEmpty() || root.value(QStringLiteral("error")).toBool() || root.value(QStringLiteral("current")).toObject().isEmpty()) {
+        QString message = error;
+        if (message.isEmpty())
+            message = root.value(QStringLiteral("reason")).toString();
+        emit ready({}, {}, message.isEmpty() ? QStringLiteral("погода недоступна") : message.left(120));
+        return;
+    }
+
+    const QJsonObject currentObject = root.value(QStringLiteral("current")).toObject();
+    const int code = currentObject.value(QStringLiteral("weather_code")).toInt();
+    const bool day = currentObject.value(QStringLiteral("is_day")).toInt(1) != 0;
+    const double temp = currentObject.value(QStringLiteral("temperature_2m")).toDouble();
+    const double feels = currentObject.value(QStringLiteral("apparent_temperature")).toDouble();
+    const double wind = currentObject.value(QStringLiteral("wind_speed_10m")).toDouble();
+
+    QVariantMap current;
+    current.insert(QStringLiteral("description"), wmoText(code));
+    current.insert(QStringLiteral("icon"), wmoIcon(code, day));
+    current.insert(QStringLiteral("tempText"), QString::number(temp, 'f', 1) + QStringLiteral("°"));
+    current.insert(QStringLiteral("feelsText"), QString::number(feels, 'f', 0) + QStringLiteral("°"));
+    current.insert(QStringLiteral("humidity"), currentObject.value(QStringLiteral("relative_humidity_2m")).toInt());
+    current.insert(QStringLiteral("windText"), QString::number(wind, 'f', 1) + QStringLiteral(" м/с"));
+    current.insert(QStringLiteral("lat"), m_city.value(QStringLiteral("lat")));
+    current.insert(QStringLiteral("lon"), m_city.value(QStringLiteral("lon")));
+
+    const QJsonObject daily = root.value(QStringLiteral("daily")).toObject();
+    const QJsonArray times = daily.value(QStringLiteral("time")).toArray();
+    const QJsonArray codes = daily.value(QStringLiteral("weather_code")).toArray();
+    const QJsonArray mins = daily.value(QStringLiteral("temperature_2m_min")).toArray();
+    const QJsonArray maxs = daily.value(QStringLiteral("temperature_2m_max")).toArray();
+    const QJsonArray winds = daily.value(QStringLiteral("wind_speed_10m_max")).toArray();
+    const QLocale locale(QLocale::Russian, QLocale::Russia);
+    QVariantList days;
+    const int limit = qMin(4, qMin(times.size(), qMin(codes.size(), qMin(mins.size(), qMin(maxs.size(), winds.size())))));
+    for (int i = 0; i < limit; ++i) {
+        const QDate date = QDate::fromString(times.at(i).toString(), Qt::ISODate);
+        QVariantMap dayMap;
+        dayMap.insert(QStringLiteral("label"), date.isValid() ? locale.toString(date, QStringLiteral("ddd")) : QString());
+        dayMap.insert(QStringLiteral("icon"), wmoIcon(codes.at(i).toInt(), true));
+        dayMap.insert(QStringLiteral("minText"), QString::number(qRound(mins.at(i).toDouble())) + QStringLiteral("°"));
+        dayMap.insert(QStringLiteral("maxText"), QString::number(qRound(maxs.at(i).toDouble())) + QStringLiteral("°"));
+        dayMap.insert(QStringLiteral("windText"), QString::number(qRound(winds.at(i).toDouble())) + QStringLiteral(" м/с"));
+        days.push_back(dayMap);
+    }
+    emit ready(current, days, {});
+}
+
+void WeatherClient::searchOpenMeteo(const QString &query)
+{
+    const QString text = query.trimmed();
+    if (text.isEmpty()) {
+        emit searchReady({}, QStringLiteral("введите название"));
+        return;
+    }
+    bool numeric = false;
+    text.toInt(&numeric);
+    if (numeric) {
+        emit searchReady({}, QStringLiteral("для Open-Meteo введите название города"));
+        return;
+    }
+    QUrl url(QStringLiteral("https://geocoding-api.open-meteo.com/v1/search"));
+    QUrlQuery queryItems;
+    queryItems.addQueryItem(QStringLiteral("name"), text);
+    queryItems.addQueryItem(QStringLiteral("count"), QStringLiteral("5"));
+    queryItems.addQueryItem(QStringLiteral("language"), QStringLiteral("ru"));
+    queryItems.addQueryItem(QStringLiteral("format"), QStringLiteral("json"));
+    url.setQuery(queryItems);
+    get(url, [this](QByteArray body, QString error) {
+        if (!error.isEmpty()) {
+            emit searchReady({}, error);
+            return;
+        }
+        const QJsonObject root = QJsonDocument::fromJson(body).object();
+        if (root.value(QStringLiteral("error")).toBool()) {
+            const QString reason = root.value(QStringLiteral("reason")).toString();
+            emit searchReady({}, reason.isEmpty() ? QStringLiteral("поиск недоступен") : reason.left(120));
+            return;
+        }
+        QVariantList results;
+        const QJsonArray list = root.value(QStringLiteral("results")).toArray();
+        for (const QJsonValue &value : list) {
+            const QJsonObject object = value.toObject();
+            const QString name = object.value(QStringLiteral("name")).toString();
+            QVariantMap city;
+            city.insert(QStringLiteral("name"), name);
+            city.insert(QStringLiteral("local_name"), name);
+            city.insert(QStringLiteral("country"), object.value(QStringLiteral("country_code")).toString());
+            city.insert(QStringLiteral("state"), object.value(QStringLiteral("admin1")).toString());
+            city.insert(QStringLiteral("lat"), object.value(QStringLiteral("latitude")).toDouble());
+            city.insert(QStringLiteral("lon"), object.value(QStringLiteral("longitude")).toDouble());
+            city.insert(QStringLiteral("id"), 0);
+            results.push_back(city);
+        }
+        if (results.isEmpty())
+            emit searchReady({}, QStringLiteral("ничего не найдено"));
+        else
+            emit searchReady(results, {});
+    });
+}
+
 void WeatherClient::search(const QString &query)
 {
+    if (m_source != QLatin1String("openweather")) {
+        searchOpenMeteo(query);
+        return;
+    }
     const QString text = query.trimmed();
     if (m_key.isEmpty()) {
         emit searchReady({}, QStringLiteral("нет ключа API"));

@@ -1,4 +1,5 @@
 {
+    "weather_source": "open-meteo",
     "openweather_api_key": "",
     "city": {
         "name": "",

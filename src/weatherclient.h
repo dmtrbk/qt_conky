@@ -14,6 +14,7 @@ public:
     explicit WeatherClient(QObject *parent = nullptr);
 
     void setApiKey(const QString &key);
+    void setSource(const QString &source);
     void fetch(const QVariantMap &city);
     void search(const QString &query);
 
@@ -27,10 +28,14 @@ private:
     QUrl weatherUrl(const QVariantMap &city) const;
     void gotCurrent(const QByteArray &body, const QString &error);
     void gotForecast(const QByteArray &body, const QString &error, const QVariantMap &current);
+    void fetchOpenMeteo(int generation);
+    void gotOpenMeteo(const QByteArray &body, const QString &error);
+    void searchOpenMeteo(const QString &query);
     static QVariantMap cityFromGeo(const QJsonObject &object);
 
     QNetworkAccessManager m_net;
     QString m_key;
+    QString m_source = QStringLiteral("open-meteo");
     QVariantMap m_city;
     int m_generation = 0;
 };

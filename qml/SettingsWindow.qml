@@ -45,9 +45,32 @@ Window {
             font.pixelSize: 11
         }
         Label {
-            text: desk.hasApiKey
-                  ? (desk.apiKeyFromEnv ? "Ключ берётся из OPENWEATHER_API_KEY." : "Ключ записан в локальный конфиг.")
-                  : "Нет ключа OpenWeather."
+            text: "Источник погоды"
+            color: "#467f77"
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            RadioButton {
+                text: "Open-Meteo"
+                checked: desk.weatherSource === "open-meteo"
+                palette.windowText: "#EAEAEA"
+                palette.text: "#EAEAEA"
+                onClicked: desk.setWeatherSource("open-meteo")
+            }
+            RadioButton {
+                text: "OpenWeather"
+                checked: desk.weatherSource === "openweather"
+                palette.windowText: "#EAEAEA"
+                palette.text: "#EAEAEA"
+                onClicked: desk.setWeatherSource("openweather")
+            }
+        }
+        Label {
+            text: desk.weatherSource === "open-meteo"
+                  ? "Open-Meteo, как у часов Gotham. Ключ не нужен, место задаётся координатами."
+                  : (desk.hasApiKey
+                     ? (desk.apiKeyFromEnv ? "OpenWeather. Ключ берётся из OPENWEATHER_API_KEY." : "OpenWeather. Ключ записан в локальный конфиг.")
+                     : "OpenWeather. Нет ключа.")
             color: "#a1ccea"
             wrapMode: Text.WordWrap
             Layout.fillWidth: true

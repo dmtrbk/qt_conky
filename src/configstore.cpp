@@ -82,6 +82,14 @@ QString ConfigStore::diskOverride() const
     return m_root.value(QStringLiteral("disk")).toString().trimmed();
 }
 
+QString ConfigStore::weatherSource() const
+{
+    const QString value = m_root.value(QStringLiteral("weather_source")).toString().trimmed();
+    if (value == QLatin1String("openweather"))
+        return QStringLiteral("openweather");
+    return QStringLiteral("open-meteo");
+}
+
 void ConfigStore::setApiKey(const QString &key)
 {
     m_root.insert(QStringLiteral("openweather_api_key"), key.trimmed());
@@ -92,6 +100,18 @@ void ConfigStore::setApiKey(const QString &key)
 void ConfigStore::setCity(const QVariantMap &city)
 {
     m_root.insert(QStringLiteral("city"), city);
+    save();
+    emit changed();
+}
+
+void ConfigStore::setWeatherSource(const QString &source)
+{
+    const QString normalized = source == QLatin1String("openweather")
+        ? QStringLiteral("openweather")
+        : QStringLiteral("open-meteo");
+    if (m_root.value(QStringLiteral("weather_source")).toString() == normalized)
+        return;
+    m_root.insert(QStringLiteral("weather_source"), normalized);
     save();
     emit changed();
 }
