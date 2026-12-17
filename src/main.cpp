@@ -38,7 +38,9 @@ void placeOnDesktop(QQuickWindow *window)
     busy = true;
     QScreen *screen = laptopScreen();
     if (screen) {
-        const QRect geometry = screen->geometry();
+        const QRect screenRect = screen->geometry();
+        const QRect geometry(screenRect.x(), screenRect.y(), screenRect.width(),
+                             qMax(1, screenRect.height() - 1));
         window->setGeometry(geometry);
         moveX11Window(window, geometry);
     }

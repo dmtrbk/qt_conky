@@ -43,6 +43,8 @@ void applyX11DesktopHints(QWindow *window, bool desktopType)
         xcb_ewmh_request_change_wm_state(&ewmh, 0, wid, XCB_EWMH_WM_STATE_ADD, state, XCB_ATOM_NONE,
                                          XCB_EWMH_CLIENT_SOURCE_TYPE_NORMAL);
     }
+    xcb_ewmh_request_change_wm_state(&ewmh, 0, wid, XCB_EWMH_WM_STATE_REMOVE, ewmh._NET_WM_STATE_FULLSCREEN,
+                                     XCB_ATOM_NONE, XCB_EWMH_CLIENT_SOURCE_TYPE_NORMAL);
     xcb_ewmh_set_wm_desktop(&ewmh, wid, 0xFFFFFFFFu);
     xcb_ewmh_request_change_wm_desktop(&ewmh, 0, wid, 0xFFFFFFFFu, XCB_EWMH_CLIENT_SOURCE_TYPE_NORMAL);
 

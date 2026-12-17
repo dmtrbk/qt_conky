@@ -25,7 +25,7 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: 6
         anchors.rightMargin: 8
-        anchors.topMargin: 28
+        anchors.topMargin: 23
         spacing: 8
 
         Section {
