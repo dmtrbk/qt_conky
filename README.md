@@ -27,7 +27,7 @@ cmake --build build -j4
 
 ## Ключ OpenWeather
 
-Источник выбирается в настройках и пишется в поле `weather_source`. По умолчанию `open-meteo`: тот же сервис, что у часов Gotham, `https://api.open-meteo.com/v1/forecast`, без ключа, ветер в м/с, точка только по координатам. `openweather` ходит в OpenWeatherMap: текущие условия `data/2.5/weather` (`units=metric`, `lang=ru`) и прогноз `data/2.5/forecast`. Город не зашит в программу.
+Источник выбирается в настройках и пишется в поле `weather_source`. По умолчанию `open-meteo`: тот же сервис, что у голосового ассистента и у часов Gotham, `https://api.open-meteo.com/v1/forecast`, без ключа и без выбора модели. Ветер запрашивается в м/с. Подписи явлений совпадают со словарём ассистента. Точка только по координатам. `openweather` ходит в OpenWeatherMap: текущие условия `data/2.5/weather` (`units=metric`, `lang=ru`) и прогноз `data/2.5/forecast`. Город не зашит в программу.
 
 Ключ берётся так:
 

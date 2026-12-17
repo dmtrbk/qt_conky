@@ -62,36 +62,37 @@ QString russianError(const QByteArray &body, const QString &fallback)
 
 QString wmoText(int code)
 {
+    // Те же формулировки, что в VoiceAssistant/skills/weather.py.
     switch (code) {
     case 0: return QStringLiteral("ясно");
-    case 1: return QStringLiteral("малооблачно");
-    case 2: return QStringLiteral("облачно");
+    case 1: return QStringLiteral("в основном ясно");
+    case 2: return QStringLiteral("переменная облачность");
     case 3: return QStringLiteral("пасмурно");
-    case 45:
-    case 48: return QStringLiteral("туман");
-    case 51:
-    case 53:
-    case 55: return QStringLiteral("морось");
-    case 56:
-    case 57: return QStringLiteral("ледяная морось");
-    case 61:
-    case 63: return QStringLiteral("дождь");
-    case 65: return QStringLiteral("ливень");
-    case 66:
-    case 67: return QStringLiteral("ледяной дождь");
-    case 71:
-    case 73:
-    case 77: return QStringLiteral("снег");
-    case 75: return QStringLiteral("сильный снег");
-    case 80:
-    case 81: return QStringLiteral("ливень");
+    case 45: return QStringLiteral("туман");
+    case 48: return QStringLiteral("изморозь и туман");
+    case 51: return QStringLiteral("слабая морось");
+    case 53: return QStringLiteral("умеренная морось");
+    case 55: return QStringLiteral("плотная морось");
+    case 56: return QStringLiteral("ледяная морось");
+    case 57: return QStringLiteral("густая ледяная морось");
+    case 61: return QStringLiteral("небольшой дождь");
+    case 63: return QStringLiteral("умеренный дождь");
+    case 65: return QStringLiteral("сильный дождь");
+    case 66: return QStringLiteral("ледяной дождь");
+    case 67: return QStringLiteral("сильный ледяной дождь");
+    case 71: return QStringLiteral("небольшой снегопад");
+    case 73: return QStringLiteral("умеренный снегопад");
+    case 75: return QStringLiteral("сильный снегопад");
+    case 77: return QStringLiteral("снежные зерна");
+    case 80: return QStringLiteral("кратковременный дождь");
+    case 81: return QStringLiteral("умеренный ливень");
     case 82: return QStringLiteral("сильный ливень");
-    case 85: return QStringLiteral("снег");
-    case 86: return QStringLiteral("сильный снег");
-    case 95:
-    case 96: return QStringLiteral("гроза");
-    case 99: return QStringLiteral("гроза с градом");
-    default: return QStringLiteral("облачно");
+    case 85: return QStringLiteral("кратковременный снегопад");
+    case 86: return QStringLiteral("сильный снегопад");
+    case 95: return QStringLiteral("гроза");
+    case 96: return QStringLiteral("гроза с небольшим градом");
+    case 99: return QStringLiteral("гроза с сильным градом");
+    default: return QStringLiteral("переменная облачность");
     }
 }
 
