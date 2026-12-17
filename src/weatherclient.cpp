@@ -82,8 +82,8 @@ QUrl WeatherClient::weatherUrl(const QVariantMap &city) const
     const double lon = city.value(QStringLiteral("lon")).toDouble();
     const int id = city.value(QStringLiteral("id")).toInt();
     if (qAbs(lat) > 0.0001 || qAbs(lon) > 0.0001) {
-        query.addQueryItem(QStringLiteral("lat"), QString::number(lat, 'f', 4));
-        query.addQueryItem(QStringLiteral("lon"), QString::number(lon, 'f', 4));
+        query.addQueryItem(QStringLiteral("lat"), QString::number(lat, 'f', 6));
+        query.addQueryItem(QStringLiteral("lon"), QString::number(lon, 'f', 6));
     } else if (id > 0) {
         query.addQueryItem(QStringLiteral("id"), QString::number(id));
     }
@@ -160,24 +160,30 @@ void WeatherClient::gotCurrent(const QByteArray &body, const QString &error)
     current.insert(QStringLiteral("lon"), lon);
 
     QVariantMap resolved = m_city;
-    resolved.insert(QStringLiteral("lat"), lat);
-    resolved.insert(QStringLiteral("lon"), lon);
+    if (qAbs(resolved.value(QStringLiteral("lat")).toDouble()) < 0.000001)
+        resolved.insert(QStringLiteral("lat"), lat);
+    if (qAbs(resolved.value(QStringLiteral("lon")).toDouble()) < 0.000001)
+        resolved.insert(QStringLiteral("lon"), lon);
     if (resolved.value(QStringLiteral("id")).toInt() <= 0)
         resolved.insert(QStringLiteral("id"), object.value(QStringLiteral("id")).toInt());
     const QString apiName = object.value(QStringLiteral("name")).toString();
-    if (!apiName.isEmpty()) {
+    if (!apiName.isEmpty())
         resolved.insert(QStringLiteral("name"), apiName);
+    if (resolved.value(QStringLiteral("local_name")).toString().trimmed().isEmpty() && !apiName.isEmpty())
         resolved.insert(QStringLiteral("local_name"), apiName);
-    }
     m_city = resolved;
     emit cityResolved(m_city);
 
     const int generation = m_generation;
+    const double useLat = qAbs(m_city.value(QStringLiteral("lat")).toDouble()) > 0.000001
+        ? m_city.value(QStringLiteral("lat")).toDouble() : lat;
+    const double useLon = qAbs(m_city.value(QStringLiteral("lon")).toDouble()) > 0.000001
+        ? m_city.value(QStringLiteral("lon")).toDouble() : lon;
 
     QUrl forecastUrl(QStringLiteral("https://api.openweathermap.org/data/2.5/forecast"));
     QUrlQuery query;
-    query.addQueryItem(QStringLiteral("lat"), QString::number(lat, 'f', 4));
-    query.addQueryItem(QStringLiteral("lon"), QString::number(lon, 'f', 4));
+    query.addQueryItem(QStringLiteral("lat"), QString::number(useLat, 'f', 6));
+    query.addQueryItem(QStringLiteral("lon"), QString::number(useLon, 'f', 6));
     query.addQueryItem(QStringLiteral("units"), QStringLiteral("metric"));
     query.addQueryItem(QStringLiteral("lang"), QStringLiteral("ru"));
     query.addQueryItem(QStringLiteral("appid"), m_key);
