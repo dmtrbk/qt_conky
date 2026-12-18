@@ -4,6 +4,7 @@
 
 #include <cmath>
 
+#include <QDate>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -365,9 +366,11 @@ void WeatherClient::gotForecast(const QByteArray &body, const QString &error, co
                                   .value(QStringLiteral("icon")).toString();
             }
         }
-        const int limit = qMin(4, buckets.size());
-        for (int i = 0; i < limit; ++i) {
-            const Bucket &bucket = buckets.at(i);
+        // Сегодня уже в блоке текущей погоды — в колонках только следующие дни.
+        const QDate today = QDate::currentDate();
+        for (const Bucket &bucket : buckets) {
+            if (bucket.date <= today)
+                continue;
             QVariantMap day;
             day.insert(QStringLiteral("label"), locale.toString(bucket.date, QStringLiteral("ddd")));
             day.insert(QStringLiteral("icon"), bucket.icon);
@@ -375,6 +378,8 @@ void WeatherClient::gotForecast(const QByteArray &body, const QString &error, co
             day.insert(QStringLiteral("maxText"), QString::number(qRound(bucket.tmax)) + QStringLiteral("°"));
             day.insert(QStringLiteral("windText"), windLine(qRound(bucket.wind), 0, bucket.windDeg));
             days.push_back(day);
+            if (days.size() >= 4)
+                break;
         }
     }
     emit ready(current, days, {});
@@ -397,7 +402,7 @@ void WeatherClient::fetchOpenMeteo(int generation)
     query.addQueryItem(QStringLiteral("daily"),
                        QStringLiteral("weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,wind_direction_10m_dominant"));
     query.addQueryItem(QStringLiteral("timezone"), QStringLiteral("auto"));
-    query.addQueryItem(QStringLiteral("forecast_days"), QStringLiteral("4"));
+    query.addQueryItem(QStringLiteral("forecast_days"), QStringLiteral("5"));
     query.addQueryItem(QStringLiteral("wind_speed_unit"), QStringLiteral("ms"));
     url.setQuery(query);
     get(url, [this, generation](QByteArray body, QString error) {
@@ -444,18 +449,24 @@ void WeatherClient::gotOpenMeteo(const QByteArray &body, const QString &error)
     const QJsonArray winds = daily.value(QStringLiteral("wind_speed_10m_max")).toArray();
     const QJsonArray windDirs = daily.value(QStringLiteral("wind_direction_10m_dominant")).toArray();
     const QLocale locale(QLocale::Russian, QLocale::Russia);
+    const QDate today = QDate::currentDate();
     QVariantList days;
-    const int limit = qMin(4, qMin(times.size(), qMin(codes.size(), qMin(mins.size(), qMin(maxs.size(), winds.size())))));
-    for (int i = 0; i < limit; ++i) {
+    const int count = qMin(times.size(), qMin(codes.size(), qMin(mins.size(), qMin(maxs.size(), winds.size()))));
+    for (int i = 0; i < count; ++i) {
         const QDate date = QDate::fromString(times.at(i).toString(), Qt::ISODate);
+        // Сегодня уже в блоке текущей погоды — в колонках только следующие дни.
+        if (!date.isValid() || date <= today)
+            continue;
         QVariantMap dayMap;
-        dayMap.insert(QStringLiteral("label"), date.isValid() ? locale.toString(date, QStringLiteral("ddd")) : QString());
+        dayMap.insert(QStringLiteral("label"), locale.toString(date, QStringLiteral("ddd")));
         dayMap.insert(QStringLiteral("icon"), wmoIcon(codes.at(i).toInt(), true));
         dayMap.insert(QStringLiteral("minText"), QString::number(qRound(mins.at(i).toDouble())) + QStringLiteral("°"));
         dayMap.insert(QStringLiteral("maxText"), QString::number(qRound(maxs.at(i).toDouble())) + QStringLiteral("°"));
         const QJsonValue dir = i < windDirs.size() ? windDirs.at(i) : QJsonValue();
         dayMap.insert(QStringLiteral("windText"), windLine(qRound(winds.at(i).toDouble()), 0, dir));
         days.push_back(dayMap);
+        if (days.size() >= 4)
+            break;
     }
     emit ready(current, days, {});
 }
